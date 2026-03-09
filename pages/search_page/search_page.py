@@ -62,11 +62,12 @@ class SearchPage(BasePage):
             None
         """
         logger.info(f"Sorting results by: '{sort_option.name}'")
-        
+
         sort_btn = self.find_element(self.sort_btn_locators)
         sort_btn.click()
-        self.find_element(sort_option).click()
-        self.page.wait_for_load_state("domcontentloaded")
+        target_option = self.find_element(sort_option)
+        target_option.first.dispatch_event("click")
+        self.page.wait_for_load_state("networkidle")
     
 
     def filter_by_shipping(self, shipping_option: ShippingOption) -> None:
