@@ -1,6 +1,7 @@
 from utils.logger import get_logger
 from playwright.sync_api import Page, TimeoutError, Locator
 from utils.config_manager import ConfigManager
+from enum import Enum
 
 logger = get_logger(__name__)
 
@@ -12,6 +13,9 @@ class BasePage:
         Args:
             page (Page): The page to use for the base page.
             url (str): The URL of the page.
+        
+        Returns:
+            None
         """
         self.page = page
         self.url = url
@@ -26,12 +30,12 @@ class BasePage:
         logger.info(f"Opening page: {self.url}")
         self.page.goto(self.url)
 
-    def find_element(self, locators: dict[str, str], timeout: int = ConfigManager.DEFAULT_TIMEOUT) -> Locator:
+    def find_element(self, locators: dict[str, str] | Enum, timeout: int = ConfigManager.DEFAULT_TIMEOUT) -> Locator:
         """
-        Finds an element using a dictionary of locators.
+        Finds an element using a dictionary of locators or an Enum.
         
         Args:
-            locators (dict[str, str]): A dictionary mapping locator strategies (keys) to locator strings (values).
+            locators (dict[str, str] | Enum): The locators to use for finding the element.
             timeout (int): The timeout in milliseconds to wait for the element.
         
         Returns:
@@ -40,6 +44,9 @@ class BasePage:
         Raises:
             Exception: If the element is not found using any of the provided locators.
         """
+        if isinstance(locators, Enum):
+            locators = {"ENUM_LOCATOR": locators.value}
+            
         for strategy, loc in locators.items():
             logger.info(f"Attempting to find element using '{strategy}' locator: {loc}")
             try:
@@ -51,5 +58,4 @@ class BasePage:
                 logger.warning(f"TimeoutError: Failed to find element with '{strategy}' locator {loc} within {timeout}ms")
                 continue
         
-        logger.critical("Element not found using any of the provided locators")
         raise Exception("Element not found using any of the provided locators")
